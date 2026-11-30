@@ -1,4 +1,5 @@
 [tools]
+duckdb = "2.0.1"
 erlang = "latest"
 
 [settings]
