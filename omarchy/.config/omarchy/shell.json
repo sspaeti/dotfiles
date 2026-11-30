@@ -1,6 +1,6 @@
 {
   "bar": {
-    "background": "opaque",
+    "background": "glassy",
     "layout": {
       "center": [
         {
@@ -72,9 +72,6 @@
         },
         {
           "id": "sspaeti.workspaces"
-        },
-        {
-          "id": "pnkm0nk.omodoro"
         }
       ],
       "right": [
@@ -193,6 +190,9 @@
         }
       ],
       "tray": [
+        {
+          "id": "zeru.portwatch"
+        },
         {
           "id": "superwhisper.panel"
         }
