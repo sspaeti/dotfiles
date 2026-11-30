@@ -1,6 +1,6 @@
 {
   "bar": {
-    "background": "glassy",
+    "background": "opaque",
     "layout": {
       "center": [
         {
@@ -82,12 +82,12 @@
           "hidden": [],
           "id": "io.github.tyrichards.tray",
           "order": [
-            "zeru.portwatch",
             "omaplug",
             "quickshell.spotify",
             "castr.indicator",
             "jankeesvw.time-machine",
-            "io.github.kristoferlund.webcam"
+            "io.github.kristoferlund.webcam",
+            "zeru.portwatch"
           ],
           "showTrayIcons": true,
           "widgets": [
