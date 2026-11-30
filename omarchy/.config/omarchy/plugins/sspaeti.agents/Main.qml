@@ -43,7 +43,16 @@ Item {
       var name = lines[i].trim()
       if (name.slice(-5) === ".json") ids.push(name.slice(0, -5))
     }
-    ids.sort()
+    // Claude Code, then Codex, the rest alphabetical (agy/Antigravity would
+    // otherwise sort ahead of them).
+    var pinned = ["claude", "codex"]
+    ids.sort(function(a, b) {
+      var pa = pinned.indexOf(a), pb = pinned.indexOf(b)
+      if (pa < 0) pa = pinned.length
+      if (pb < 0) pb = pinned.length
+      if (pa !== pb) return pa - pb
+      return a < b ? -1 : (a > b ? 1 : 0)
+    })
     // Same list, same objects: reassigning the model would tear down every
     // FileView just to build identical ones.
     if (JSON.stringify(ids) !== JSON.stringify(agentIds)) agentIds = ids
