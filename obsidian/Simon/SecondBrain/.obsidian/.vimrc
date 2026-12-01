@@ -73,6 +73,14 @@ nmap <Space>z :toggle_tab<CR>:toggle_right<CR>
 exmap copy_path obcommand workspace:copy-full-path
 nmap <Space>y :copy_path<CR>
 
+" ssp.sh/brain (obsidian-sspaeti plugin): open in browser / copy link
+exmap brain_open obcommand sspaeti:open-brain-note
+nmap <Space>bo :brain_open<CR>
+exmap brain_link obcommand sspaeti:copy-brain-link
+nmap <Space>by :brain_link<CR>
+" Visual-mode Y = copy as rich text: mapped inside obsidian-sspaeti (an exmap from
+" visual mode is unreliable with the selection). y stays plain markdown yank.
+
 " Outline (similar to your aerial plugin)
 exmap outline obcommand outline:open
 nmap <Space>o :outline<CR>
