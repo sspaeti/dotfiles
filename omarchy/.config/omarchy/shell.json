@@ -7,6 +7,9 @@
           "announceLeadMinutes": 5,
           "format": "ddd d MMM HH:mm",
           "formatAlt": "dddd HH:mm 'W'ww",
+          "hiddenCalendars": [
+            "ljtnksaju3j3b9v20bkajisbo4@group.calendar.google.com"
+          ],
           "id": "tmn73.calendar",
           "lifeExpectancy": 85,
           "showWorkingLocation": false,
