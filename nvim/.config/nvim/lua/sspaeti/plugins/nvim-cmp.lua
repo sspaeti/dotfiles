@@ -33,6 +33,9 @@ return {
      -- loads vscode style snippets from installed plugins (e.g. friendly-snippets)
      require("luasnip.loaders.from_vscode").lazy_load()
 
+     -- @today / @tomorrow / @yesterday -> [[YYYY-MM-DD]] (like Obsidian nldates)
+     cmp.register_source("nldates", require("sspaeti.plugins_custom.nldates_cmp").new())
+
      --Copilot cycle through suggestions
      -- vim.cmd([[
      -- imap <silent> <Leader>cn <Plug>(copilot-next)
@@ -72,6 +75,7 @@ return {
       }),
       -- sources for autocompletion
       sources = cmp.config.sources({
+        { name = "nldates" },
         { name = "nvim_lsp", priority = 1 },
         { name = "luasnip" },
         { name = "path" },
