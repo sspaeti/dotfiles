@@ -1,4 +1,4 @@
 # Mindful Pause config. Uncomment a line to change it.
-# note = /home/sspaeti/Simon/SecondBrain/⚛️ Areas/📓 Journal/My Lists/Daily Reflection.md
-# editor = nvim
-# vault = SecondBrain
+note = /home/sspaeti/Simon/SecondBrain/⚛️ Areas/📓 Journal/My Lists/My Daily Mindful Reflection.md
+editor = nvim #obsidian
+vault = SecondBrain
