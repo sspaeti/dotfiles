@@ -224,6 +224,55 @@ pin)
   notify-send "Monitor Setup" "PINNED: ${changed[*]}"
   ;;
 
+absorb)
+  # The Omarchy display panel (omarchy-hyprland-monitor-scaling <n>) persists a
+  # scale by inserting `hl.monitor({ output = "<port>", ... scale = N })` after
+  # the catch-all. The profiles override that line (so the panel "snaps back"),
+  # and the clamshell watcher would force eDP-1 to it at `position = auto`.
+  # Fold each such rule into its *_scale literal and delete it, in ONE write, so
+  # a panel click behaves exactly like `up`/`down`. Called detached from
+  # monitors.lua on load; unknown externals (projectors) keep their rule.
+  exec 9>"${XDG_RUNTIME_DIR:-/tmp}/monitor-scale-absorb.lock"
+  flock -w 5 9 || exit 0
+  rule_re='^hl\.monitor\(\{ output = "([^"]+)",.* scale = ([0-9]+(\.[0-9]+)?) \}\)[[:space:]]*$'
+  monitors=$(hyprctl monitors all -j)
+  target_file=$(readlink -f "$MONITORS_LUA")
+  tmp=$(mktemp "$target_file.XXXXXX")
+  changed=()
+  while IFS= read -r line || [[ -n $line ]]; do
+    if [[ $line =~ $rule_re ]]; then
+      port=${BASH_REMATCH[1]} value=${BASH_REMATCH[2]} t=""
+      if [[ $port =~ ^(eDP|LVDS|DSI)- ]]; then
+        t=laptop_scale
+      else
+        desc=$(jq -r --arg n "$port" '.[] | select(.name == $n) | .description' <<<"$monitors")
+        t=$(ext_target_for_desc "$desc") || t=""
+      fi
+      if [[ -n $t ]]; then
+        changed+=("$t=$value")
+        continue # drop the inserted rule
+      fi
+    fi
+    printf '%s\n' "$line"
+  done <"$target_file" >"$tmp"
+
+  if ((${#changed[@]} == 0)); then
+    rm -f "$tmp"
+    exit 0
+  fi
+  summary=()
+  for kv in "${changed[@]}"; do
+    name=${kv%%=*} value=${kv#*=}
+    sed -i -E "s|^local ${name} = [0-9]+(\.[0-9]+)?$|local ${name} = ${value}|" "$tmp"
+    summary+=("${name%_scale} $value")
+  done
+  chmod --reference="$target_file" "$tmp"
+  mv "$tmp" "$target_file"
+  rm -f "$STICKY"
+  hyprctl reload >/dev/null
+  notify-send "Monitor Setup" "Scale (from panel): ${summary[*]}"
+  ;;
+
 reset)
   set_scale laptop_scale "$DEFAULT_LAPTOP_SCALE"
   set_scale samsung_scale "$DEFAULT_SAMSUNG_SCALE"
@@ -237,7 +286,7 @@ show | "")
   ;;
 
 *)
-  echo "Usage: $(basename "$0") {up|down|pin|reset|show}" >&2
+  echo "Usage: $(basename "$0") {up|down|pin|reset|absorb|show}" >&2
   exit 1
   ;;
 esac

@@ -107,6 +107,11 @@ local laptop_res = "2880x1800@120"
 -- Plain extend at Hyprland's own placement. Read the SCALES note above before
 -- touching `scale = laptop_scale` -- the bare variable is load-bearing.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = laptop_scale })
+-- !! The Omarchy display panel (`omarchy-hyprland-monitor-scaling <n>`) persists
+-- a scale by inserting `hl.monitor({ output = "<port>", ... scale = N })` right
+-- after the catch-all. The profiles below would override it (panel "snaps back")
+-- and the clamshell watcher would force eDP-1 to it at `position = auto`. So it
+-- is absorbed on load -- see "ABSORB OMARCHY PANEL SCALE" at the bottom.
 
 -- ============================================================================
 -- LAYOUT MATH
@@ -392,6 +397,21 @@ assign_workspaces(6, 10, laptop)
 local profile = resolve_profile()
 if profile then
   profile.apply()
+end
+
+-- ============================================================================
+-- ABSORB OMARCHY PANEL SCALE
+-- ============================================================================
+-- If the display panel inserted a per-port scale rule (see the catch-all note),
+-- hand it to `monitor-scale.sh absorb`, which folds it into the `*_scale`
+-- literal, deletes the line and reloads -- so a panel click behaves exactly like
+-- SUPER+CTRL+ALT+=/-. Detached (setsid -f + sleep): this code runs mid-reload
+-- and Hyprland cannot answer hyprctl until the parse finishes.
+do
+  local self = read_file(home .. "/.config/hypr/monitors.lua") or ""
+  if self:find('\nhl%.monitor%(%{ output = "[^"]+",[^\n]*scale = [%d%.]+ %}%)') then
+    os.execute("setsid -f sh -c " .. o.shell_quote("sleep 0.5; " .. scale_sh .. " absorb") .. " >/dev/null 2>&1")
+  end
 end
 
 -- ============================================================================

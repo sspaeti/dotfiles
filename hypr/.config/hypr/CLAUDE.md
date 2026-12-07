@@ -102,8 +102,19 @@ the cursor can land on the laptop — without stickiness the next press would sc
 the wrong monitor. An unknown external (projector) has no profile geometry to
 protect and falls through to Omarchy's live path.
 
-`SUPER+ALT+3` (pin) remains for scale changes made via the Omarchy shell's monitor
-panel or menu, which still go through the `position = auto` path.
+**Display panel absorb.** The Omarchy display panel runs `omarchy-hyprland-monitor-scaling <n>`,
+whose `persist_scale()` inserts `hl.monitor({ output = "<port>", ... scale = N })` after the
+catch-all. Our profiles override that (panel scale "snapped back" to the literal), and the
+clamshell watcher would match it as the eDP-1 rule (`position = auto`). So `monitors.lua`
+detects such a line on load and runs `monitor-scale.sh absorb` detached: it folds the scale
+into the matching `*_scale` literal, deletes the line, reloads. Panel click == `up`/`down`.
+Check after updates: `persist_scale` still inserts a one-line rule of that shape
+(`grep -n 'print "hl.monitor' "$(which omarchy-hyprland-monitor-scaling)"`); test by running
+`omarchy-hyprland-monitor-scaling 2`, then after 4s the scale must stick and no
+`output = "eDP-1"` line may remain.
+
+`SUPER+ALT+3` (pin) remains for scale changes made via the Omarchy menu, which still
+go through the `position = auto` path.
 
 Check after `omarchy update`: re-read `$(which omarchy-hyprland-monitor-clamshell)`
 and confirm `lua_local_value` / `configured_monitor_value` still resolve a bare
