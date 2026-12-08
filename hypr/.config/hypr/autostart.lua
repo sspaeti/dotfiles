@@ -25,7 +25,9 @@ local ssp = home .. "/.config/hypr/sspaeti"
 o.exec_on_start(ssp .. "/autostart-apps.sh")
 
 -- Restore personal background if in personal mode (overrides Omarchy's swaybg)
-o.exec_on_start(ssp .. "/bg-mode-toggle.sh restore")
+-- RETIRED 2026-12-08: Omarchy shell restores the last background itself from
+-- ~/.local/state/omarchy/current/background. This overrode it on every login.
+-- o.exec_on_start(ssp .. "/bg-mode-toggle.sh restore")
 
 -- REMOVED 2026-08-28: monitor-hotplug-watcher.sh. It wiped the stored monitor
 -- profile on every cable event, which is exactly the "it resets itself at random"
