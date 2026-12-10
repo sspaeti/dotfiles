@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=Agent-IDE.nvim
+Comment=Terminal Agent-IDE for Neovim
+Exec=xdg-terminal-exec --app-id=TUI.tile -e zsh -ic "nvim +Agents"
+Terminal=false
+Type=Application
+Icon=nvim
+StartupNotify=true
