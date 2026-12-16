@@ -152,8 +152,10 @@ Item {
     }
   }
 
+  readonly property string updateScript: decodeURIComponent(Qt.resolvedUrl("bin/omarchy-agent-usage-update").toString().replace(/^file:\/\//, ""))
+
   function updateCommand(kind, agentIds) {
-    var command = ["omarchy-agent-usage-update"]
+    var command = [root.updateScript]
     if (kind === "force") command.push("--force")
     if (kind === "limits") command.push("--limits-only")
     var providers = settings && settings.providers ? settings.providers : {}

@@ -1,0 +1,87 @@
+#!/bin/bash
+
+# Wrapper around Omarchy's omarchy-agent-usage-update that uses the plugin's
+# bundled omarchy-agent-usage-agy collector (Omarchy v4.6.0 + PR #22949 fix
+# for agy 1.5.30+ "antigravity-unified" keyring credentials and headless
+# `agy -p /usage --output-format json`).
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+USAGE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agents/usage"
+mkdir -p "$USAGE_DIR"
+
+flags=()
+except_args=()
+other_only=()
+declare -A excluded
+want_agy_explicit=0
+has_only=0
+
+args=("$@")
+i=0
+while (( i < ${#args[@]} )); do
+  arg="${args[$i]}"
+  case "$arg" in
+  --force | --limits-only)
+    flags+=("$arg")
+    ;;
+  --except)
+    (( i++ ))
+    target="${args[$i]}"
+    excluded["$target"]=1
+    except_args+=(--except "$target")
+    ;;
+  *)
+    has_only=1
+    if [[ $arg == "agy" ]]; then
+      want_agy_explicit=1
+    else
+      other_only+=("$arg")
+    fi
+    ;;
+  esac
+  (( i++ ))
+done
+
+want_agy=0
+if [[ -z ${excluded[agy]:-} ]]; then
+  if (( has_only == 0 || want_agy_explicit == 1 )); then
+    want_agy=1
+  fi
+fi
+
+# If agy isn't requested (or is explicitly excluded), defer straight to system update.
+if (( want_agy == 0 )); then
+  exec omarchy-agent-usage-update "$@"
+fi
+
+collect_agy() {
+  local record tmp
+  if ! record=$("$SCRIPT_DIR/omarchy-agent-usage-agy" "${flags[@]}") || [[ -z $record ]] || ! jq -e . >/dev/null 2>&1 <<<"$record"; then
+    echo "omarchy-agent-usage-update: agy collector failed" >&2
+    return 1
+  fi
+  tmp=$(mktemp "$USAGE_DIR/.agy.XXXXXX")
+  printf '%s\n' "$record" >"$tmp"
+  mv "$tmp" "$USAGE_DIR/agy.json"
+}
+
+pids=()
+
+# Run system update for all other requested agents.
+if (( has_only == 0 )); then
+  omarchy-agent-usage-update "${flags[@]}" "${except_args[@]}" --except agy &
+  pids+=($!)
+elif (( ${#other_only[@]} > 0 )); then
+  omarchy-agent-usage-update "${flags[@]}" "${except_args[@]}" "${other_only[@]}" &
+  pids+=($!)
+fi
+
+collect_agy &
+pids+=($!)
+
+status=0
+for pid in "${pids[@]}"; do
+  wait "$pid" || status=1
+done
+
+exit $status
