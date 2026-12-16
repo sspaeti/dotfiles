@@ -86,6 +86,16 @@ alternative_emails = ["inquiries@ssp.sh", "hello@ssp.sh", "hello@sspaeti.com"]
   </table>"""
 
 [[accounts]]
+  name = "PersonalSimon"
+  imap = "imap.mail.hostpoint.ch:993"
+  smtp = "asmtp.mail.hostpoint.ch:587"
+  user = "simon@sspaeti.com"
+  # password = "$IMAP_PASS_SIMON"
+  password = "keyring"
+  from = "Simon Späti <simon@sspaeti.com>"
+  starttls = false
+
+[[accounts]]
   name = "WorkInfo"
   imap = "imap.mail.hostpoint.ch:993"
   smtp = "asmtp.mail.hostpoint.ch:587"
