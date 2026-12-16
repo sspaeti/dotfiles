@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Prefect Gmail
+Comment=Prefect contractor Gmail (separate browser session)
+Exec=omarchy-launch-webapp https://mail.google.com --user-data-dir=/home/sspaeti/.local/share/webapp-profiles/ssp-data-prefect --class=ssp-data-prefect
+Terminal=false
+Type=Application
+Icon=/home/sspaeti/.local/share/applications/icons/Prefect Gmail.png
+StartupNotify=true
+StartupWMClass=ssp-data-prefect
