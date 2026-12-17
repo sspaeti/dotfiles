@@ -32,6 +32,8 @@ return {
         local_postgres_postgres = 'postgres://postgres@localhost:5432/postgres',
         duckdb_memory = 'duckdb:',
         duckdb_file = 'duckdb:///home/sspaeti/Documents/sandbox/duckdbs/default_nvim.duckdb',
+        --DuckDB demo data
+        duckdb_penguins = "duckdb://home/sspaeti/Documents/data-sets/duckdb/penguins.duckdb",
         -- Local Exasol (docker exasol/nano). Custom adapter in autoload/db/adapter/exasol.vim
         -- shells out to usql; validateservercertificate=0 = DBeaver's driver property for
         -- the self-signed cert. Credentials come from the environment (set in zsh).
