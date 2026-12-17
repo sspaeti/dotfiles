@@ -14,6 +14,21 @@ return {
     init = function()
       -- Your DBUI configuration
       vim.g.db_ui_use_nerd_fonts = 1
+      vim.g.db_ui_table_helpers = {
+        duckdb = {
+          List = 'SELECT * FROM "{table}" LIMIT 200;',
+          Columns = "SELECT column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_name = '{table}' ORDER BY ordinal_position;",
+          Describe = 'DESCRIBE "{table}";',
+          Summarize = 'SUMMARIZE "{table}";',
+          Count = 'SELECT COUNT(*) FROM "{table}";',
+        },
+        exasol = {
+          List = 'SELECT * FROM {table} LIMIT 200;',
+          Columns = "SELECT column_name, column_type, column_is_nullable, column_default FROM exa_all_columns WHERE column_schema || '.' || column_table = '{table}' ORDER BY column_ordinal_position;",
+          Describe = 'DESCRIBE {table};',
+          Count = 'SELECT COUNT(*) FROM {table};',
+        },
+      }
     end,
   },
   { "kristijanhusak/vim-dadbod-completion", event = "VeryLazy" },
